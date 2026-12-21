@@ -1,0 +1,30 @@
+name: Test and build Flatpak
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+  flatpak:
+    needs: test
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          arch: x86_64
+          branch: stable
+          manifest-path: flatpak/io.github.nfsrevived.Launcher.yml
+          bundle: NFS-Revived-Launcher-x86_64.flatpak

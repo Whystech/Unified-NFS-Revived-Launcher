@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nfsrevived.Launcher</id>
+  <name>Unified NFS Revived Launcher</name>
+  <summary>Open a library of browser-based racing games</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.nfsrevived"><name>Unified NFS Revived Launcher contributors</name></developer>
+  <description>
+    <p>Choose a storage location and open supported racing game websites in separate Chromium profiles. Game websites manage their own downloads and saves; no game files are included.</p>
+  </description>
+  <launchable type="desktop-id">io.github.nfsrevived.Launcher.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

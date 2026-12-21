@@ -1,0 +1,5 @@
+/node_modules/
+/build/
+/.flatpak-builder/
+/NFS-Revived-Launcher-x86_64.flatpak
+/releases/

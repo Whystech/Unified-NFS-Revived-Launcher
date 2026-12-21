@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>Unified NFS Revived Launcher</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Unified game library</p>
+    <h1>Unified NFS Revived Launcher</h1>
+    <nav aria-label="Launcher sections" hidden>
+      <button data-section="library">Library</button>
+      <button data-section="storage">Storage</button>
+      <button data-section="settings">Settings</button>
+    </nav>
+  </header>
+  <main id="view" aria-label="Launcher"></main>
+  <footer>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p>Move: stick, D-pad or arrows &middot; Select: A or Enter &middot; Options: X &middot; Back: B or Esc</p>
+  </footer>
+  <dialog id="game-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <div id="game-actions" class="actions"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[
+  {"id":"nfsu2","title":"Need for Speed Underground 2","website":"https://nfsu2.xyz/","launch":"https://nfsu2.xyz/","accent":"#60dfb7"},
+  {"id":"nfs2se","title":"Need for Speed II Special Edition","website":"https://nfs2se.xyz/","launch":"https://nfs2se.xyz/","accent":"#f5c46e"},
+  {"id":"nfs3","title":"Need for Speed III: Hot Pursuit","website":"https://nfs3.xyz/","launch":"https://nfs3.xyz/","accent":"#f89078"},
+  {"id":"nfs4","title":"Need for Speed: High Stakes","website":"https://nfs4.xyz/","launch":"https://nfs4.xyz/","accent":"#ea94b9"},
+  {"id":"nfscrb","title":"Need for Speed Carbon","website":"https://nfscrb.xyz/","launch":"https://nfscrb.xyz/","accent":"#a8a2ff"},
+  {"id":"nfsrevived","title":"Need for Speed Revived","website":"https://nfsrevived.com/","launch":"https://nfsrevived.com/","accent":"#e7cf91","choices":[{"id":"hub","title":"Open Revived hub","url":"https://nfsrevived.com/"},{"id":"mw","title":"Play Most Wanted Revived","url":"https://nfsrevived.com/mw/"}]},
+  {"id":"nfsuc","title":"Need for Speed Undercover","website":"https://nfsuc.fyi/","launch":"https://nfsuc.fyi/","accent":"#f5aa7d"},
+  {"id":"nfsu","title":"Need for Speed Underground","website":"https://nfsu.yurasm.com/","launch":"https://nfsu.yurasm.com/","accent":"#8dcbf7"},
+  {"id":"nfsps","title":"Need for Speed ProStreet","website":"https://nfsps.fyi/","launch":"https://nfsps.fyi/","accent":"#c5ec8e"},
+  {"id":"nfshp2","title":"Need for Speed Hot Pursuit 2","website":"https://nfshp2.fyi/","launch":"https://nfshp2.fyi/","accent":"#f0ab95"},
+  {"id":"nfsupu","title":"Need for Speed UPU","website":"https://nfsupu.online/","launch":"https://nfsupu.online/","accent":"#a9b5ce","note":"Site DNS was unavailable when last checked."}
+]

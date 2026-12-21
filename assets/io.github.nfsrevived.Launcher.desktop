@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Unified NFS Revived Launcher
+Comment=Open and manage a library of browser-based racing games
+Exec=unified-nfs-revived-launcher
+Icon=io.github.nfsrevived.Launcher
+Categories=Game;
+Terminal=false
+StartupNotify=true
