@@ -19,10 +19,17 @@ installed inside the package.
 On Alpine Linux 3.25, install `vips-jxl` if `appstreamcli compose` reports
 that libvips has no JPEG XL support.
 
-The GitHub workflow builds the bundle as a downloadable workflow artifact.
-To publish a release, first verify an installed bundle and the hardware tests
-below, then tag the tested revision and attach the bundle and its checksum.
-The workflow does not publish releases or deploy to a remote.
+On Windows x64, run `pwsh -File scripts/build-windows.ps1` to write the
+portable ZIP into `releases`. Run
+`pwsh -File tests/test-windows-release.ps1 -Zip releases/Unified-NFS-Revived-Launcher-win-x64.zip`
+to check the packaged executable and its browser worker. The Windows builder
+downloads and verifies the official Electron ZIP and bundles it with the app.
+
+The GitHub workflow builds both downloads as artifacts. The Windows job
+also runs the packaged smoke test; the Linux job builds the Flatpak.
+To publish, tag the tested revision and attach the Flatpak, the Windows ZIP,
+and their SHA-256 checksums to the same GitHub release. The workflow does
+not tag, publish, or deploy.
 
 ## Automated checks
 
@@ -59,8 +66,8 @@ Before calling a bundle verified:
 4. Test Deck and external controllers, touchscreen, keyboard and mouse.
    Verify controller input switches to the game and back without duplication.
 5. Launch all reachable games, verify their normal data setup, close and
-   relaunch, and check saves and asset persistence. Check the Revived hub and
-   its Most Wanted route separately. Retest the UPU domain.
+   relaunch, and check saves and asset persistence. Confirm Most Wanted
+   opens directly, without the Revived hub. Test the Porsche Unleashed play flow.
 6. Verify two launcher starts do not open competing profiles. Test cache
    clear, reset/restore, migration and unavailable/full destination behavior
    using disposable profiles.

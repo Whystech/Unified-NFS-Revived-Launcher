@@ -29,7 +29,22 @@ function gameById(id) {
   return game;
 }
 
-function launchUrl(game, choiceId) {
+function customLaunchUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) throw new Error('Enter a valid HTTPS game URL.');
+  try {
+    const url = httpsUrl(value.trim());
+    if (navigation(url.href) !== 'allow') throw new Error('Not a game URL.');
+    return url.href;
+  } catch {
+    throw new Error('Enter a game URL beginning with https://, without a username or password.');
+  }
+}
+
+function launchUrl(game, choiceId, overrides = {}) {
+  if (Object.hasOwn(overrides, game.id)) {
+    if (choiceId !== '') throw new Error('Restore the original game URL to use its built-in choices.');
+    return customLaunchUrl(overrides[game.id]);
+  }
   if (choiceId === '') return game.launch;
   const choice = game.choices?.find(entry => entry.id === choiceId);
   if (!choice) throw new Error('Choose a listed game entry point.');
@@ -49,4 +64,4 @@ function navigation(value) {
   }
 }
 
-module.exports = { catalogue: [...games.values()], gameById, launchUrl, navigation };
+module.exports = { catalogue: [...games.values()], gameById, launchUrl, customLaunchUrl, navigation };

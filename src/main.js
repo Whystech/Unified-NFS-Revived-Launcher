@@ -6,7 +6,7 @@ const { mkdirSync, readFileSync } = require('node:fs');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
-const { catalogue, gameById, launchUrl } = require('./catalog');
+const { catalogue, gameById, launchUrl, customLaunchUrl } = require('./catalog');
 const {
   APP_NAME, atomicJson, loadConfig, storageRoot, ensureStorage, initializeStorage,
   migrateStorage, profilePath, resetProfile, usage
@@ -16,7 +16,7 @@ const { openLink, connectLink } = require('./worker-link');
 
 app.setName(APP_NAME);
 app.enableSandbox();
-const role = process.argv[2];
+const [role, gameId, launchChoice = ''] = process.argv.slice(app.isPackaged ? 1 : 2);
 const worker = ['--game-worker', '--cache-worker', '--diagnostics-worker'].includes(role);
 const configDir = worker && process.env.NFS_WORKER_CONFIG
   ? process.env.NFS_WORKER_CONFIG : app.getPath('userData');
@@ -63,12 +63,12 @@ async function browserWorker() {
       app.quit();
       return;
     }
-    const game = gameById(process.argv[3]);
+    const game = gameById(gameId);
     const profile = await profilePath(config.storage, game.id, role === '--game-worker');
     if (!profile) throw new Error('This game has no browser cache yet.');
     await app.whenReady();
     if (role === '--game-worker') {
-      await play(game, launchUrl(game, process.argv[4] ?? ''), profile, link, shutdown);
+      await play(game, launchUrl(game, launchChoice, config.urls), profile, link, shutdown);
     } else {
       await playbackSession(profile).clearCache();
       await link.send('result', 'HTTP cache cleared. Site storage and saves were not reset.');
@@ -173,13 +173,13 @@ async function launcher() {
     let timeout;
     const control = await openLink(({ type, data }) => {
       clearTimeout(timeout);
-      if (type === 'shown' && !exiting) window.hide();
+      if (type === 'shown' && !exiting && process.platform !== 'win32') window.hide();
       if (type === 'failure') failure = data;
       if (type === 'result') result = data;
     }, error => log(`Browser connection: ${error.message}`));
     active = control;
-    const child = spawn(entry || process.execPath, entry ? args : [app.getAppPath(), ...args],
-      { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true,
+    const child = spawn(entry || process.execPath, entry || app.isPackaged ? args : [app.getAppPath(), ...args],
+      { stdio: ['ignore', 'ignore', 'pipe'],
         env: { ...process.env, NFS_WORKER_CONFIG: configDir, ...control.env } });
     activity = label;
     refresh();
@@ -273,7 +273,7 @@ async function launcher() {
     }
     const migrated = Boolean(storage);
     storage ??= await initializeStorage(root);
-    await save({ schema: 1, graphics: config?.graphics ?? 'steam-deck', storage });
+    await save({ schema: 1, graphics: config?.graphics ?? 'steam-deck', ...config, storage });
     return migrated ? 'Storage switched. The original profiles were kept as a backup.' : 'Storage location saved.';
   }
 
@@ -295,9 +295,18 @@ async function launcher() {
     choose: () => exclusive('Choosing game storage\u2026', pickStorage),
     play: ({ id, choice = '' }) => exclusive('Starting game\u2026', async () => {
       const game = gameById(id);
-      launchUrl(game, choice);
+      launchUrl(game, choice, config?.urls);
       await ensureStorage(config?.storage);
       return runWorker(['--game-worker', id, choice], `Playing ${game.title}`);
+    }),
+    gameUrl: ({ id, url }) => exclusive('Saving game URL\u2026', async () => {
+      gameById(id);
+      if (!config) throw new Error('Set up the launcher before changing game URLs.');
+      const urls = { ...config.urls };
+      if (url === null) delete urls[id];
+      else urls[id] = customLaunchUrl(url);
+      await save({ ...config, urls });
+      return url === null ? 'Original game URL restored.' : 'Game URL saved.';
     }),
     usage: async () => {
       const games = await ensureStorage(config?.storage);

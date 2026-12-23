@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createReadStream } = require('node:fs');
 const { createHash, randomUUID } = require('node:crypto');
-const { gameById } = require('./catalog');
+const { gameById, customLaunchUrl } = require('./catalog');
 
 const APP_NAME = 'Unified NFS Revived Launcher';
 const MIN_FREE = 64 * 1024 * 1024;
@@ -57,6 +57,15 @@ async function loadConfig(file) {
         (storage !== null && (!storage || typeof storage.root !== 'string' || !path.isAbsolute(storage.root) ||
           typeof storage.id !== 'string' || !UUID.test(storage.id)))) {
       throw new Error('Unrecognized launcher configuration.');
+    }
+    if (config.urls !== undefined) {
+      if (!config.urls || typeof config.urls !== 'object' || Array.isArray(config.urls)) {
+        throw new Error('Unrecognized game URL overrides.');
+      }
+      for (const [id, url] of Object.entries(config.urls)) {
+        gameById(id);
+        customLaunchUrl(url);
+      }
     }
     return config;
   } catch (error) {

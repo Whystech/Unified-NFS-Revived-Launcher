@@ -45,5 +45,10 @@ main { flex: 1; padding-block: 18px 24px; }
 #status:empty { display: none; }
 #status { white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { background: #131d2b; color: #b5c3d8; font-size: 14px; border-top: 1px solid #293349; }
+footer:has(#status:empty) { display: none; }
 dialog { color: inherit; background: #182234; border: 1px solid #64748e; border-radius: 12px; max-width: min(670px, 92vw); }
 dialog::backdrop { background: #070a10c9; }
+#game-url {
+  display: block; width: 100%; margin-top: 6px; min-height: 46px; padding: 8px 12px;
+  border: 1px solid #64748e; border-radius: 8px; background: #0e121b; color: inherit; font: inherit;
+}

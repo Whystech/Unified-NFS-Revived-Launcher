@@ -31,7 +31,7 @@ async function play(game, url, profile, link, shutdown) {
   const windows = new Set();
   const main = new BrowserWindow({
     title: game.title, width: 1200, height: 760, backgroundColor: '#0e121b',
-    autoHideMenuBar: true, webPreferences: { ...isolated, session: browser }
+    show: false, autoHideMenuBar: true, webPreferences: { ...isolated, session: browser }
   });
   main.removeMenu();
   let stopping = false;
@@ -136,6 +136,8 @@ async function play(game, url, profile, link, shutdown) {
     if (message) await unreachable(message);
   }
 
+  main.show();
+  main.focus();
   await link.send('shown');
   await open();
 }

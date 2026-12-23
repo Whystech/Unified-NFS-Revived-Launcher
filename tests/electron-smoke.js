@@ -100,6 +100,18 @@ async function smoke() {
     document.querySelector('[data-focus="choose"]')?.textContent === 'Choose Storage Folder'`));
   await js(`document.querySelector('[data-focus="choose"]').click()`);
   await until('eleven cards after choosing storage', () => js(`document.querySelectorAll('.card').length === 11`));
+  assert.equal(await js(`document.body.textContent.includes('Unified game library')`), false);
+  assert.equal(await js(`document.body.textContent.includes('Profile:')`), false);
+  assert.equal(await js(`document.body.textContent.includes('Move: stick')`), false);
+  await js(`message('')`);
+  assert.equal(await js(`getComputedStyle(document.querySelector('footer')).display`), 'none');
+  assert.equal(await js(`state.activity = 'Playing Need for Speed Revived'; render(false);
+    document.querySelector('#view').textContent.includes('Playing Need for Speed Revived')`), false);
+  assert.equal(await js(`state.activity = 'Checking graphics'; render(false);
+    document.querySelector('#view').textContent.includes('Checking graphics')`), true);
+  await js(`state.activity = ''; render(false); message('Test error', true)`);
+  assert.notEqual(await js(`getComputedStyle(document.querySelector('footer')).display`), 'none');
+  await js(`message('')`);
   for (const id of ['nfsu2', 'nfsu2', 'nfs2se']) {
     const result = await js(`launcher.action('play', { id: '${id}' })`);
     assert.equal(result.error, undefined);

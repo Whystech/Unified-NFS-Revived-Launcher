@@ -3,6 +3,9 @@
 const view = document.querySelector('#view');
 const nav = document.querySelector('nav');
 const modal = document.querySelector('#game-dialog');
+const urlDialog = document.querySelector('#url-dialog');
+const urlInput = document.querySelector('#game-url');
+const urlError = document.querySelector('#url-error');
 const status = document.querySelector('#status');
 let screen = 'library';
 let state;
@@ -79,17 +82,57 @@ function openMenu(game, opener) {
     void run(name, payload);
   }, options);
   controls.replaceChildren(
-    ...(game.choices ?? [{ id: '', title: 'Launch Game' }]).map(choice =>
+    ...(choices(game) ?? [{ id: '', title: 'Launch Game' }]).map(choice =>
       command(choice.title, 'play', { id: game.id, choice: choice.id }, { primary: true, disabled: !playable })),
     command('Open Game Storage Folder', 'open', undefined, { disabled: !playable }),
     button('View Storage Usage', () => { modal.close(); select('storage'); void run('usage'); }, { disabled: !playable }),
     command('Clear HTTP Cache', 'cache', undefined, { disabled: !playable }),
     command('Reset Game Data', 'reset', undefined, { disabled: !playable }),
+    button('Edit Game URL', () => { modal.close(); editUrl(game, opener); }, { disabled: !!state.activity }),
     button('Back', () => modal.close())
   );
-  modal.addEventListener('close', () => opener.focus(), { once: true });
+  modal.addEventListener('close', () => { if (!urlDialog.open) opener.focus(); }, { once: true });
   modal.showModal();
   controls.querySelector('button:not(:disabled)').focus();
+}
+
+function choices(game) {
+  return state.config?.urls?.[game.id] ? undefined : game.choices;
+}
+
+function editUrl(game, opener) {
+  const form = urlDialog.querySelector('form');
+  const reset = document.querySelector('#reset-url');
+  const override = state.config?.urls?.[game.id];
+  const original = game.launch;
+  document.querySelector('#url-title').textContent = `Edit Game URL: ${game.title}`;
+  urlInput.value = override ?? original;
+  urlError.textContent = '';
+  reset.disabled = !override;
+  async function saveUrl(url) {
+    const controls = [...form.querySelectorAll('button, input')];
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      const result = await action('gameUrl', { id: game.id, url });
+      urlDialog.close();
+      message(result);
+      await refresh();
+    } catch (error) {
+      urlError.textContent = error.message;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+      reset.disabled = !override;
+    }
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    void saveUrl(urlInput.value.trim() === original ? null : urlInput.value);
+  };
+  reset.onclick = () => void saveUrl(null);
+  document.querySelector('#close-url').onclick = () => urlDialog.close();
+  urlDialog.addEventListener('close', () => opener.focus(), { once: true });
+  urlDialog.showModal();
+  urlInput.focus();
 }
 
 function library() {
@@ -97,7 +140,7 @@ function library() {
   for (const [index, game] of state.catalogue.entries()) {
     const card = node('article', undefined, 'card');
     card.style.setProperty('--accent', game.accent);
-    const play = button(game.choices ? 'Choose Game' : 'Play', () => game.choices
+    const play = button(choices(game) ? 'Choose Game' : 'Play', () => choices(game)
       ? openMenu(game, play) : void run('play', { id: game.id }), {
       primary: true, disabled: Boolean(state.activity || state.storageError),
       key: `play-${game.id}`, label: `Play ${game.title}`
@@ -108,8 +151,8 @@ function library() {
     const controls = node('div', undefined, 'actions');
     controls.append(play, options);
     card.append(node('span', `// ${String(index + 1).padStart(2, '0')}`, 'badge'),
-      node('h3', game.title), node('p', game.hostname),
-      node('p', `Profile: ${formatBytes(usage?.rows[game.id])}`));
+      node('h3', game.title), node('p', state.config.urls?.[game.id]
+        ? `${new URL(state.config.urls[game.id]).hostname} (custom URL)` : game.hostname));
     if (game.note) card.append(node('p', game.note));
     card.append(controls);
     grid.append(card);
@@ -199,7 +242,7 @@ function render(restore = true) {
     if (state.storageError) view.append(node('p', state.storageError, 'warning'));
     ({ library, storage, settings })[screen]();
   }
-  if (state.activity) view.prepend(node('p', state.activity, 'eyebrow'));
+  if (state.activity && !state.activity.startsWith('Playing ')) view.prepend(node('p', state.activity, 'eyebrow'));
   if (restore && !modal.open) {
     const target = [...view.querySelectorAll('button:not(:disabled)')].find(item => item.dataset.focus === focused);
     if (target || document.activeElement === document.body) (target ?? view.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
@@ -217,12 +260,13 @@ async function refresh() {
 }
 
 function back() {
-  if (modal.open) modal.close();
+  if (urlDialog.open) urlDialog.close();
+  else if (modal.open) modal.close();
   else if (screen !== 'library') select('library');
 }
 
 function move(dx, dy) {
-  const root = modal.open ? modal : document;
+  const root = urlDialog.open ? urlDialog : modal.open ? modal : document;
   let buttons = [...root.querySelectorAll('button:not(:disabled)')].filter(item => item.getClientRects().length);
   const current = document.activeElement;
   if (!buttons.includes(current)) { buttons[0]?.focus(); return; }
@@ -249,6 +293,7 @@ function move(dx, dy) {
 for (const tab of nav.querySelectorAll('button')) tab.addEventListener('click', () => select(tab.dataset.section));
 document.addEventListener('focusin', event => { if (event.target.dataset.focus) lastFocus = event.target.dataset.focus; });
 document.addEventListener('keydown', event => {
+  if (event.target === urlInput && event.key !== 'Escape') return;
   const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (Object.hasOwn(directions, event.key)) { event.preventDefault(); move(...directions[event.key]); }
   else if (event.key === 'Escape') { event.preventDefault(); back(); }
@@ -267,10 +312,10 @@ function poll(ms) {
       else if (ms >= nextMove) { move(x, x ? 0 : y); nextMove = ms + 210; }
       if (pressed(0) && !lastPad[0]) document.activeElement?.click();
       if (pressed(1) && !lastPad[1]) back();
-      if (pressed(2) && !lastPad[2] && !modal.open) {
+      if (pressed(2) && !lastPad[2] && !modal.open && !urlDialog.open) {
         document.activeElement?.closest('.card')?.querySelector('[data-focus^="options-"]')?.click();
       }
-      if (!nav.hidden && !modal.open && ((pressed(4) && !lastPad[4]) || (pressed(5) && !lastPad[5]))) {
+      if (!nav.hidden && !modal.open && !urlDialog.open && ((pressed(4) && !lastPad[4]) || (pressed(5) && !lastPad[5]))) {
         const sections = ['library', 'storage', 'settings'];
         select(sections[(sections.indexOf(screen) + (pressed(4) ? 2 : 1)) % sections.length]);
       }

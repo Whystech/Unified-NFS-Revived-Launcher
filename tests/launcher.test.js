@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { catalogue, gameById, launchUrl, navigation } = require('../src/catalog');
+const { catalogue, gameById, launchUrl, customLaunchUrl, navigation } = require('../src/catalog');
 const {
   APP_NAME, atomicJson, loadConfig, storageRoot, ensureStorage, initializeStorage,
   migrateStorage, profilePath, resetProfile, usage
@@ -24,14 +24,33 @@ async function fixture(t) {
 test('registry retains the 11 specified sites and verified Revived entry', () => {
   assert.deepEqual(catalogue.map(game => game.hostname), [
     'nfsu2.xyz', 'nfs2se.xyz', 'nfs3.xyz', 'nfs4.xyz', 'nfscrb.xyz',
-    'nfsrevived.com', 'nfsuc.fyi', 'nfsu.yurasm.com', 'nfsps.fyi', 'nfshp2.fyi', 'nfsupu.online'
+    'nfsrevived.com', 'nfsuc.fyi', 'nfsu.yurasm.com', 'nfsps.fyi', 'nfshp2.fyi', 'nfspu.online'
   ]);
-  assert.equal(launchUrl(gameById('nfsrevived'), 'mw'), 'https://nfsrevived.com/mw/');
+  const mostWanted = gameById('nfsrevived');
+  assert.equal(launchUrl(mostWanted, ''), 'https://nfsrevived.com/mw/');
+  assert.equal(mostWanted.choices, undefined);
+  assert.equal(launchUrl(gameById('nfsu2'), ''), 'https://nfsu2.xyz/');
   assert.throws(() => launchUrl(gameById('nfsu2'), 'mw'), /listed game entry/);
   assert.throws(() => gameById('../other'), /game from the library/);
   assert.equal(navigation('file:///etc/passwd'), 'deny');
   assert.equal(navigation('https://discord.gg/example'), 'external');
   assert.equal(navigation('https://nfsrevived.com/mw/'), 'allow');
+});
+
+test('a saved HTTPS override replaces only the selected game and does not change its profile ID', async t => {
+  const { config } = await fixture(t);
+  const file = path.join(config, 'config.json');
+  const game = gameById('nfsupu');
+  const url = customLaunchUrl(' https://example.com/new/play ');
+  assert.equal(launchUrl(game, ''), 'https://nfspu.online/');
+  await atomicJson(file, { ...(await loadConfig(file)), urls: { [game.id]: url } });
+  const saved = await loadConfig(file);
+  assert.equal(launchUrl(game, '', saved.urls), 'https://example.com/new/play');
+  assert.equal(launchUrl(gameById('nfsu2'), '', saved.urls), 'https://nfsu2.xyz/');
+  assert.equal(launchUrl(game, '', {}), 'https://nfspu.online/');
+  for (const invalid of ['http://example.com', 'file:///tmp/file', 'https://user@example.com/']) {
+    assert.throws(() => customLaunchUrl(invalid), /HTTPS|https/);
+  }
 });
 
 test('first run and restart validate persistent storage and reject a swapped disk', async t => {

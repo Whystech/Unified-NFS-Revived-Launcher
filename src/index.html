@@ -10,7 +10,6 @@
 </head>
 <body>
   <header>
-    <p class="eyebrow">Unified game library</p>
     <h1>Unified NFS Revived Launcher</h1>
     <nav aria-label="Launcher sections" hidden>
       <button data-section="library">Library</button>
@@ -21,11 +20,24 @@
   <main id="view" aria-label="Launcher"></main>
   <footer>
     <p id="status" role="status" aria-live="polite"></p>
-    <p>Move: stick, D-pad or arrows &middot; Select: A or Enter &middot; Options: X &middot; Back: B or Esc</p>
   </footer>
   <dialog id="game-dialog" aria-labelledby="dialog-title">
     <h2 id="dialog-title"></h2>
     <div id="game-actions" class="actions"></div>
+  </dialog>
+  <dialog id="url-dialog" aria-labelledby="url-title">
+    <form>
+      <h2 id="url-title">Edit Game URL</h2>
+      <label for="game-url">Launch URL</label>
+      <input id="game-url" name="url" type="url" maxlength="2048" required spellcheck="false">
+      <p>Use a trusted HTTPS address. If the site moves to a different origin, its browser saves may not be visible there. Existing data is not deleted.</p>
+      <p id="url-error" class="warning" role="alert"></p>
+      <div class="actions">
+        <button class="primary" type="submit">Save URL</button>
+        <button id="reset-url" type="button">Restore Original</button>
+        <button id="close-url" type="button">Cancel</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>

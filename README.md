@@ -7,6 +7,12 @@ files or artwork, download assets independently, or change the websites.
 
 ## Install and play
 
+**Windows x64:** Extract `Unified-NFS-Revived-Launcher-win-x64.zip` and open
+`Unified NFS Revived Launcher.exe` from the extracted folder. Electron is
+included; keep the accompanying files together. No installer is needed.
+
+**Linux / Steam Deck:** Use the Flatpak below.
+
 The target is x86_64 SteamOS 3.x or other x86_64 Linux with Flatpak **1.16 or
 later**, a graphical session (X11 or XWayland), a working desktop portal,
 and compatible graphics drivers. Freedesktop 25.08 is the Flatpak runtime.
@@ -25,7 +31,13 @@ flatpak run io.github.nfsrevived.Launcher
 2. Select a game card. The site opens in its own Chromium window.
 3. Use the website's normal download and play interface.
 4. Close the game window to return to the library. `Ctrl+W` closes the game
-   window and `F11` toggles its fullscreen mode.
+   window and `F11` toggles its fullscreen mode. On Windows the library stays
+   open behind the game window.
+
+If a site moves, choose **Options > Edit Game URL** on its card. Enter the
+new HTTPS address or choose **Restore Original** to use the built-in address.
+Changing an address keeps your profile, but a different site origin cannot
+read the original site's browser saves.
 
 On the launcher, use the stick or D-pad to move, **A** to select, **B** to go
 back, **X** for the selected game's options, and the bumpers to switch sections.

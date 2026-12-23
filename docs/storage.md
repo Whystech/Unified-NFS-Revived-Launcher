@@ -9,8 +9,8 @@ user configuration area at `~/.var/app/io.github.nfsrevived.Launcher/config/`.
 The entire Chromium profile is persistent, including IndexedDB, OPFS, Cache
 Storage, local storage, cookies, and service workers used by the site.
 The launcher does not need to understand or transplant their internal formats.
-The Revived hub and its Most Wanted entry share the `nfsrevived` profile;
-the separate Underground 2 card does not. A website may also use conventional
+Most Wanted retains the existing `nfsrevived` profile. The separate
+Underground 2 card uses its own profile. A website may also use conventional
 downloads or its own cloud saves; these are not part of the browser-origin
 storage managed here.
 
