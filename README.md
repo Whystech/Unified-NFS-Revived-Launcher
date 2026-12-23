@@ -1,5 +1,7 @@
 # Unified NFS Revived Launcher
 
+<img width="1163" height="720" alt="image" src="https://github.com/user-attachments/assets/ff3bf231-496d-4a4d-9410-2240729c7c51" />
+
 An unofficial Steam Deck launcher for 11 browser-based racing game websites.
 It packages Chromium with the launcher and gives each catalogue entry a
 separate persistent browser profile. It does not emulate games, include game
